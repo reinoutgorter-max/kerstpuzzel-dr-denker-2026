@@ -27,6 +27,11 @@ header p{margin:6px 0 0}
 #groot button{display:block;padding:12px;border:0;border-radius:0;background:#fff;cursor:zoom-out}
 #groot img{display:block;width:min(620px,calc(100vw - 56px),calc(100dvh - 80px));height:auto}
 #rebussen img{display:block;width:100%;height:auto}
+#verhaal{max-width:640px;margin:auto;font:18px/1.6 Georgia,serif}
+#verhaal h2{margin-top:16px;font-size:clamp(26px,5vw,34px)}
+#verhaal h3{margin:28px 0 4px;font:700 19px/1.3 system-ui,sans-serif}
+#verhaal p{margin:0 0 14px}
+#verhaal .bron{margin-top:28px;font-family:system-ui,sans-serif}
 .bron{font-size:14px;color:#55605a}
 main{padding:16px 8px 48px}
 .balk{position:sticky;top:0;z-index:2;background:#fff;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -74,7 +79,7 @@ h2{margin:32px 0 8px;font:700 24px/1.2 Georgia,serif}
 </head>
 <body>
 <header><div><h1>Kerstpuzzel Dr. Denker 2026</h1><p>Vul de veertig woorden in. In de gele kolom ontstaat het gezegde.</p>
-<div role="tablist" aria-label="Onderdelen"><button role="tab" id="tab-puzzel" aria-controls="puzzel">Puzzel</button><button role="tab" id="tab-invullen" aria-controls="invullen">Invullen</button></div></div></header>
+<div role="tablist" aria-label="Onderdelen"><button role="tab" id="tab-puzzel" aria-controls="puzzel">Puzzel</button><button role="tab" id="tab-invullen" aria-controls="invullen">Invullen</button><button role="tab" id="tab-verhaal" aria-controls="verhaal">Verhaal</button></div></div></header>
 <main>
 <section id="puzzel" role="tabpanel" aria-labelledby="tab-puzzel">
 <form id="vraag"><label for="nr">Hint nodig? Rebusnummer</label><input id="nr" type="number" inputmode="numeric" min="1" max="40" required><button>Toon rebus en hints</button></form>
@@ -88,6 +93,20 @@ h2{margin:32px 0 8px;font:700 24px/1.2 Georgia,serif}
 <p class="bron">Je antwoorden worden alleen in deze browser op dit apparaat bewaard. Anderen zien ze niet.</p>
 <h2>Gele kolom</h2>
 <div id="gezegde" aria-live="off"></div>
+</section>
+<section id="verhaal" role="tabpanel" aria-labelledby="tab-verhaal" hidden>
+<h2>Dr. Denker heeft er zin in</h2>
+<p><strong>De Dr. Denker Kerstpuzzel heeft dit jaar ‘lezen’ als thema. Dr. Denker eigen speelt hij daar in zijn voorwoord op in, traditiegetrouw kwistig strooiend met woordgrappen.</strong></p>
+<p>Door het nuttigen van kwalitatief slecht leesvoer was Dr. Denker een beetje aan de drukkerij. Gebonden als hij was door een stijve rug was dat voor hem moeilijke materie. Het gebruik van dundrukpapier hielp daar ook niet bij. Het duurde dan ook even voordat dit probleem achter de rug was en het laatste blaadje omgeslagen.</p>
+<p>Onderwijl was de hoofdpersoon van zijn huishouden, die te boek stond als een echte dwarsligger, bezig met het vinden van de juiste woorden om hem eens goed de les te lezen. Zij was duidelijk niet te spreken over zijn met veel omslag gepresenteerde voorschriften aangaande het huishouden. Er stonden regels in die veel vraagtekens opriepen.</p>
+<h3>Een karakter met inhoud</h3>
+<p>Zij vatte zichzelf samen en liep dwars door de nog aanwezige stof richting het voor haar zo belangrijke personage. Aldaar aangekomen nam zij, ondanks de spannende scène, meteen het woord: „Ik zal het netjes uitdrukken: ik heb een grote boodschap voor u! Die luidt als volgt: Ik laat me niets door u voorschrijven, ik ben een karakter met inhoud en zeker nog niet afgeschreven en met die regels van u veeg ik de vloer aan! U wordt vervolgd als ik mijn zin krijg!”</p>
+<p>Er viel een drukkende stilte.</p>
+<p>Toen deed Dr. Denker, die eerst zijn leesbril even recht moest zetten, de deur, zijn mond en een boekje open: „Allereerst en gelukkig voor u heb ik net het laatste deel van mijn drukwerk voltooid, hierin staan de regels. Als u er behoefte aan heeft kunt u daarin lezen wat voor draai ik eraan gegeven heb. Ten tweede: uw reactie is als een bittere pil voor mij, ... ik ben degene die de regels dicteert, punt uit!</p>
+<h3>Favoriet lettertype</h3>
+<p>De dialoog tussen de twee hoofdrolspelers eindigde hier abrupt. Er was veel gezegd maar was het wel zinvol? Langzaam maar zeker kwamen ze tot het inzicht dat het allemaal toch wel een hoop gedoe om niets was. Hoewel zij, voor wie alle stof tot nadenken stemt, overduidelijk nog iets wilde zeggen, moest Dr. Denker zo nodig het laatste woord hebben: „Graag wil ik dit hoofdstuk afsluiten maar niet nadat ik u verteld heb dat u nog altijd mijn favoriete lettertype bent.”</p>
+<p>Dit gezegd hebbende ging Dr. Denker het hoekje om, de passage in, die aansloot op het tweede deel van zijn mediahuis. Daar nam hij de optreden die leidden naar zijn bovenkamer. Na de toegangsdeur geopend en gedicht te hebben, bevond hij zich weer in de ruimte waar hij zijn zinnen kon verzetten en de puntjes op de i. Plots zag hij buiten een drone vliegen die beelden leek te maken van zijn bovenkamer. Het leek verdacht veel op een inkijkexemplaar. Hoofdschuddend vanwege deze onverwachte ontknoping liet hij het doek vallen voor zijn denkraam en verzuchtte: ai, ai daar wil ik niks mee te maken hebben.</p>
+<p class="bron">Bron: Dagblad van het Noorden, kerstbijlage 2026, pagina 29.</p>
 </section>
 </main>
 <dialog id="groot" aria-label="Rebus vergroot"><button id="grootdicht" type="button" aria-label="Sluiten"><img id="grootbeeld" alt=""></button></dialog>
@@ -172,14 +191,14 @@ $('terug').onclick=()=>{if(vorige){letters=vorige;vorige=null;bewaar()}};
 teken();
 
 // Tabs
-const TABS=['puzzel','invullen'];
+const TABS=['puzzel','invullen','verhaal'];
 function tab(naam,focus){
   for(const t of TABS){const aan=t===naam,k=$('tab-'+t);$(t).hidden=!aan;k.setAttribute('aria-selected',aan);k.tabIndex=aan?0:-1;if(aan&&focus)k.focus()}
 }
 const uitHash=()=>tab(TABS.includes(location.hash.slice(1))?location.hash.slice(1):'puzzel');
 for(const t of TABS){
   $('tab-'+t).onclick=()=>{history.replaceState(null,'','#'+t);tab(t);scrollTo(0,0)};
-  $('tab-'+t).onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const a=TABS.find(x=>x!==t);history.replaceState(null,'','#'+a);tab(a,true)}};
+  $('tab-'+t).onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const a=TABS[(TABS.indexOf(t)+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];history.replaceState(null,'','#'+a);tab(a,true)}};
 }
 addEventListener('hashchange',uitHash);uitHash();
 
