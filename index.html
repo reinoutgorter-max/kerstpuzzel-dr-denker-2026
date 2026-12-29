@@ -20,6 +20,12 @@ header p{margin:6px 0 0}
 #rebussen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.4vw,12px)}
 #rebussen button{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);cursor:zoom-in;text-align:right;font:600 clamp(9px,1.9vw,14px)/1.3 system-ui,sans-serif}
 #rebussen button:focus-visible{outline:3px solid #d2362b;outline-offset:2px}
+#rebussen button{position:relative}
+#rebussen button.klaar::before{content:"✓";position:absolute;left:-4px;top:-4px;width:clamp(18px,4vw,28px);aspect-ratio:1;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#12804f;color:#fff;font:700 clamp(11px,2.4vw,17px)/1 system-ui,sans-serif}
+#groot{padding:0;border:0;border-radius:8px;overflow:hidden;background:#fff}
+#groot::backdrop{background:#000b}
+#groot button{display:block;padding:12px;border:0;border-radius:0;background:#fff;cursor:zoom-out}
+#groot img{display:block;width:min(620px,calc(100vw - 56px),calc(100dvh - 80px));height:auto}
 #rebussen img{display:block;width:100%;height:auto}
 .bron{font-size:14px;color:#55605a}
 main{padding:16px 8px 48px}
@@ -71,18 +77,20 @@ h2{margin:32px 0 8px;font:700 24px/1.2 Georgia,serif}
 <div role="tablist" aria-label="Onderdelen"><button role="tab" id="tab-puzzel" aria-controls="puzzel">Puzzel</button><button role="tab" id="tab-invullen" aria-controls="invullen">Invullen</button></div></div></header>
 <main>
 <section id="puzzel" role="tabpanel" aria-labelledby="tab-puzzel">
-<p>Klik op een rebus om hem groter te zien, met de hints erbij.</p>
+<form id="vraag"><label for="nr">Hint nodig? Rebusnummer</label><input id="nr" type="number" inputmode="numeric" min="1" max="40" required><button>Toon rebus en hints</button></form>
+<p>Klik op een rebus om hem groter te zien. Een vinkje betekent dat je het woord helemaal hebt ingevuld.</p>
 <div id="rebussen"></div>
 <p class="bron">Tekeningen: Janneke de Jonge, © 2026 DvhN | LC. Plaatjes geladen van <a href="https://roderik.net/antwoordcontrole/dr-denker-kerstpuzzel/2026" target="_blank" rel="noopener">roderik.net</a>.</p>
 </section>
 <section id="invullen" role="tabpanel" aria-labelledby="tab-invullen" hidden>
 <div class="balk"><span id="stand" aria-live="polite"></span><button id="terug" disabled>Ongedaan maken</button><button id="wis">Alles wissen</button></div>
-<form id="vraag"><label for="nr">Hint nodig? Rebusnummer</label><input id="nr" type="number" inputmode="numeric" min="1" max="40" required><button>Toon rebus en hints</button></form>
 <div id="rooster"></div>
+<p class="bron">Je antwoorden worden alleen in deze browser op dit apparaat bewaard. Anderen zien ze niet.</p>
 <h2>Gele kolom</h2>
 <div id="gezegde" aria-live="off"></div>
 </section>
 </main>
+<dialog id="groot" aria-label="Rebus vergroot"><button id="grootdicht" type="button" aria-label="Sluiten"><img id="grootbeeld" alt=""></button></dialog>
 <dialog id="hints" aria-labelledby="hinttitel">
 <div class="kop"><h2 id="hinttitel" tabindex="-1"></h2><button id="vorig" aria-label="Vorige rebus">‹</button><button id="volgend" aria-label="Volgende rebus">›</button><button class="sluit" id="sluit">Sluiten</button></div>
 <div id="lijst"><button id="plaat" type="button" aria-label="Plaatje vergroten of verkleinen"><img id="rebus" alt=""></button><div id="reacties" aria-live="polite"></div></div>
@@ -126,6 +134,10 @@ function teken(){
   $('stand').textContent=`${vol} van ${tot} vakjes ingevuld`;
   $('gezegde').innerHTML=letters.map((rij,r)=>`<i>${rij[RIJEN[r][0]]||''}</i>`).join('');
   $('terug').disabled=!vorige;
+  document.querySelectorAll('#rebussen button').forEach((b,r)=>{
+    const klaar=letters[r].every(Boolean);
+    b.classList.toggle('klaar',klaar);b.setAttribute('aria-label',`Rebus ${r+1}${klaar?', ingevuld':''}`);
+  });
 }
 function bewaar(){try{localStorage.setItem(SLEUTEL,JSON.stringify(letters))}catch{} teken()}
 function typ(r,k,ruw){
@@ -175,10 +187,13 @@ addEventListener('hashchange',uitHash);uitHash();
 const PLAATJE=n=>`https://roderik.net/lib/img/drdenker2026/${n}.png`;
 for(let n=1;n<=40;n++){
   const b=document.createElement('button'),i=document.createElement('img');
-  b.type='button';b.setAttribute('aria-label',`Rebus ${n}`);i.alt='';i.width=249;i.height=n>35?227:247;i.src=PLAATJE(n);
+  b.type='button';i.alt='';i.width=249;i.height=n>35?227:247;i.src=PLAATJE(n);
   b.append(i);if(n>35)b.append(n);   // bij 1 t/m 35 staat het nummer al in het plaatje
-  b.onclick=()=>toon(n);$('rebussen').append(b);
+  b.onclick=()=>{$('grootbeeld').src=PLAATJE(n);$('grootbeeld').alt=`Rebus ${n}`;$('groot').showModal()};
+  $('rebussen').append(b);
 }
+teken();   // zet de vinkjes
+$('groot').onclick=()=>$('groot').close();
 
 // Hints
 const el=(tag,klas,tekst)=>{const e=document.createElement(tag);if(klas)e.className=klas;if(tekst!=null)e.textContent=tekst;return e};
@@ -192,7 +207,7 @@ function reactie(x){
   l.href=`${HINTS.PAGINA}#comment-${x.id}`;l.target='_blank';l.rel='noopener';s.append(l);a.append(s);return a;
 }
 async function toon(n,vers){
-  nu=n;$('nr').value=n;$('hinttitel').textContent=`Hints voor rebus ${n}`;
+  nu=n;$('hinttitel').textContent=`Hints voor rebus ${n}`;
   $('vorig').disabled=n<=1;$('volgend').disabled=n>=40;$('bron').textContent='';
   $('lijst').scrollTop=0;$('plaat').className='';$('plaat').style.display='';
   $('rebus').alt=`Rebus ${n}`;$('rebus').src=PLAATJE(n);
@@ -209,7 +224,7 @@ async function toon(n,vers){
 }
 $('plaat').onclick=()=>$('plaat').classList.toggle('groot');
 $('rebus').onerror=()=>$('plaat').style.display='none';
-$('vraag').onsubmit=e=>{e.preventDefault();toon(+$('nr').value)};
+$('vraag').onsubmit=e=>{e.preventDefault();const n=+$('nr').value;$('nr').value='';toon(n)};
 $('vorig').onclick=()=>toon(nu-1);$('volgend').onclick=()=>toon(nu+1);
 $('vers').onclick=()=>toon(nu,true);$('sluit').onclick=()=>$('hints').close();
 $('hints').onclick=e=>{if(e.target===$('hints'))$('hints').close()};
