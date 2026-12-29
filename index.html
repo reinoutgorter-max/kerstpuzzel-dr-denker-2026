@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kerstpuzzel Dr. Denker 2026</title>
+<style>
+:root{--cell:clamp(24px,7.4vw,38px);--ink:#17211c;--line:#59635e;--geel:#f3e24d;--groen:#164a3c}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--groen);color:#fff;padding:20px 16px}
+header>div,main{max-width:760px;margin:auto}
+h1{margin:0;font:700 clamp(28px,6vw,42px)/1.1 Georgia,serif}
+header p{margin:6px 0 0}
+main{padding:16px 8px 48px}
+.balk{position:sticky;top:0;z-index:2;background:#fff;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.balk span{margin-right:auto}
+button{min-height:44px;padding:0 14px;border:1px solid var(--groen);border-radius:6px;background:#fff;color:var(--groen);font:inherit;cursor:pointer}
+button:hover{background:#e8f0ec}
+button:disabled{opacity:.45;cursor:default}
+/* 13 kolommen: 4 links van de gele kolom, de gele kolom zelf en 8 rechts */
+#rooster{display:grid;grid-template-columns:repeat(13,var(--cell));grid-auto-rows:var(--cell);justify-content:center;margin-top:12px}
+.vak{position:relative;margin:0 -1px -1px 0;border:1px solid var(--line);background:#fff}
+.vak.geel{background:var(--geel)}
+.vak b{position:absolute;left:2px;top:1px;font:600 clamp(8px,2.1vw,11px)/1 system-ui,sans-serif;pointer-events:none}
+.vak input{width:100%;height:100%;border:0;border-radius:0;padding:4px 0 0;background:none;color:#1c2f86;text-align:center;font:600 clamp(16px,4.4vw,21px)/1 system-ui,sans-serif;text-transform:uppercase;caret-color:transparent}
+.vak input:focus{outline:3px solid #d2362b;outline-offset:-2px}
+h2{margin:32px 0 8px;font:700 24px/1.2 Georgia,serif}
+#gezegde{display:flex;flex-wrap:wrap;gap:3px}
+#gezegde i{width:28px;height:36px;display:grid;place-items:center;background:var(--geel);font-style:normal;font-weight:600}
+@media print{header{background:none;color:#000;padding:0}.balk{display:none}:root{--cell:5.6mm}.vak,#gezegde i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.vak input{font-size:11px}.vak b{font-size:6px}}
+</style>
+</head>
+<body>
+<header><div><h1>Kerstpuzzel Dr. Denker 2026</h1><p>Vul de veertig woorden in. In de gele kolom ontstaat het gezegde.</p></div></header>
+<main>
+<div class="balk"><span id="stand" aria-live="polite"></span><button id="terug" disabled>Ongedaan maken</button><button id="wis">Alles wissen</button></div>
+<div id="rooster"></div>
+<h2>Gele kolom</h2>
+<div id="gezegde" aria-live="off"></div>
+</main>
+<script>
+{
+// Per rij: [aantal vakjes links van de gele kolom, lengte]
+const RIJEN=[
+[4,10],[4,10],[4,8],[2,8],[2,4],[4,10],[1,7],[2,8],[3,6],[1,10],
+[3,4],[0,8],[4,11],[4,8],[4,11],[3,6],[4,5],[3,10],[4,8],[3,7],
+[0,6],[1,5],[3,8],[2,5],[3,5],[4,8],[1,7],[1,5],[3,9],[3,10],
+[3,9],[0,9],[1,5],[2,9],[2,5],[1,6],[2,10],[2,9],[1,7],[4,6]];
+const SLEUTEL='drdenker2026', $=id=>document.getElementById(id);
+const splits=w=>w.match(/IJ|./g);   // IJ staat in één vakje
+const vak=[]; let vorige=null, letters;
+try{letters=JSON.parse(localStorage.getItem(SLEUTEL))}catch{}
+if(!Array.isArray(letters)||letters.length!==40)letters=RIJEN.map(([,n])=>Array(n).fill(''));
+
+RIJEN.forEach(([voor,n],r)=>{vak[r]=[];
+  for(let k=0;k<n;k++){
+    const d=document.createElement('div'),e=document.createElement('input');
+    d.className='vak'+(k===voor?' geel':'');
+    d.style.gridArea=`${r+1}/${5-voor+k}`;
+    if(!k){const b=document.createElement('b');b.textContent=r+1;d.append(b)}
+    e.id=`v${r+1}-${k+1}`;e.autocomplete='off';e.spellcheck=false;e.setAttribute('autocapitalize','characters');
+    e.setAttribute('aria-label',`Woord ${r+1}, letter ${k+1} van ${n}`);
+    e.addEventListener('focus',()=>e.select());
+    e.addEventListener('click',()=>e.select());
+    e.addEventListener('input',()=>typ(r,k,e.value));
+    e.addEventListener('keydown',ev=>toets(ev,r,k));
+    d.append(e);$('rooster').append(d);vak[r][k]=e;
+  }});
+
+const naar=(r,k)=>vak[r]?.[k]?.focus();
+function teken(){
+  let vol=0,tot=0;
+  letters.forEach((rij,r)=>rij.forEach((l,k)=>{vak[r][k].value=l;tot++;if(l)vol++}));
+  $('stand').textContent=`${vol} van ${tot} vakjes ingevuld`;
+  $('gezegde').innerHTML=letters.map((rij,r)=>`<i>${rij[RIJEN[r][0]]||''}</i>`).join('');
+  $('terug').disabled=!vorige;
+}
+function bewaar(){try{localStorage.setItem(SLEUTEL,JSON.stringify(letters))}catch{} teken()}
+function typ(r,k,ruw){
+  const s=ruw.normalize('NFD').toUpperCase().replace(/[^A-Z]/g,'');
+  let p=k;vorige=null;
+  if(!s){letters[r][k]='';bewaar();return}
+  for(const l of splits(s)){
+    if(l==='J'&&p>0&&letters[r][p-1]==='I'){letters[r][p-1]='IJ';continue}
+    if(p>=letters[r].length)break;
+    letters[r][p++]=l;
+  }
+  bewaar();
+  const doel=Math.min(p,letters[r].length-1);
+  naar(r,doel);vak[r][doel].select();
+}
+function toets(ev,r,k){
+  const kol=k-RIJEN[r][0];
+  const op=d=>{for(let q=r+d;q>=0&&q<40;q+=d){const x=kol+RIJEN[q][0];if(vak[q][x])return naar(q,x)}};
+  // J na een I in het laatste vakje wordt ook IJ
+  if(ev.key.toLowerCase()==='j'&&!ev.metaKey&&!ev.ctrlKey&&k===letters[r].length-1&&letters[r][k]==='I'){letters[r][k]='IJ';vorige=null;bewaar();vak[r][k].select()}
+  else if(ev.key==='ArrowRight')naar(r,k+1);
+  else if(ev.key==='ArrowLeft')naar(r,k-1);
+  else if(ev.key==='ArrowDown')op(1);
+  else if(ev.key==='ArrowUp')op(-1);
+  else if(ev.key==='Enter')naar(r+1,0);
+  else if(ev.key==='Backspace'){vorige=null;if(letters[r][k])letters[r][k]='';else if(k){letters[r][k-1]='';naar(r,k-1)}bewaar()}
+  else return;
+  ev.preventDefault();
+}
+$('wis').onclick=()=>{vorige=letters;letters=letters.map(r=>r.map(()=>''));bewaar()};
+$('terug').onclick=()=>{if(vorige){letters=vorige;vorige=null;bewaar()}};
+teken();
+}
+</script>
+</body>
+</html>
