@@ -8,11 +8,12 @@
 :root{--cell:clamp(24px,7.4vw,38px);--ink:#17211c;--line:#59635e;--geel:#f3e24d;--groen:#164a3c}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-header{background:var(--groen);color:#fff;padding:20px 16px}
+html{scroll-padding-top:calc(var(--kop,100px) + 70px)}
+header{position:sticky;top:0;z-index:3;background:var(--groen);color:#fff;padding:10px 16px 0}
+header>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 16px}
 header>div,main{max-width:760px;margin:auto}
-h1{margin:0;font:700 clamp(28px,6vw,42px)/1.1 Georgia,serif}
-header p{margin:6px 0 0}
-[role=tablist]{display:flex;gap:4px;margin:16px 0 -20px}
+h1{margin:0;padding-bottom:6px;font:700 clamp(21px,5.6vw,30px)/1.2 Georgia,serif}
+[role=tablist]{display:flex;gap:4px}
 [role=tab]{border:0;border-radius:6px 6px 0 0;background:#0e3529;color:#fff;font-weight:600}
 [role=tab]:hover{background:#0a281f}
 [role=tab][aria-selected=true]{background:#fff;color:var(--groen)}
@@ -34,7 +35,7 @@ header p{margin:6px 0 0}
 #verhaal .bron{margin-top:28px;font-family:system-ui,sans-serif}
 .bron{font-size:14px;color:#55605a}
 main{padding:16px 8px 48px}
-.balk{position:sticky;top:0;z-index:2;background:#fff;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.balk{position:sticky;top:var(--kop,100px);z-index:2;background:#fff;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .balk span{margin-right:auto}
 button{min-height:44px;padding:0 14px;border:1px solid var(--groen);border-radius:6px;background:#fff;color:var(--groen);font:inherit;cursor:pointer}
 button:hover{background:#e8f0ec}
@@ -74,12 +75,12 @@ summary{padding:12px 0;cursor:pointer;font-weight:600}
 h2{margin:32px 0 8px;font:700 24px/1.2 Georgia,serif}
 #gezegde{display:flex;flex-wrap:wrap;gap:3px}
 #gezegde i{width:28px;height:36px;display:grid;place-items:center;background:var(--geel);font-style:normal;font-weight:600}
-@media print{[role=tablist]{display:none}#vraag{display:none}header{background:none;color:#000;padding:0}.balk{display:none}:root{--cell:5.6mm}.vak,#gezegde i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.vak input{font-size:11px}.vak b{font-size:6px}}
+@media(max-width:600px){.balk{position:static}}
+@media print{header{position:static}[role=tablist]{display:none}#vraag{display:none}header{background:none;color:#000;padding:0}.balk{display:none}:root{--cell:5.6mm}.vak,#gezegde i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.vak input{font-size:11px}.vak b{font-size:6px}}
 </style>
 </head>
 <body>
-<header><div><h1>Kerstpuzzel Dr. Denker 2026</h1><p>Vul de veertig woorden in. In de gele kolom ontstaat het gezegde.</p>
-<div role="tablist" aria-label="Onderdelen"><button role="tab" id="tab-puzzel" aria-controls="puzzel">Puzzel</button><button role="tab" id="tab-invullen" aria-controls="invullen">Invullen</button><button role="tab" id="tab-verhaal" aria-controls="verhaal">Verhaal</button></div></div></header>
+<header><div><h1>Kerstpuzzel Dr. Denker 2026</h1><div role="tablist" aria-label="Onderdelen"><button role="tab" id="tab-puzzel" aria-controls="puzzel">Puzzel</button><button role="tab" id="tab-invullen" aria-controls="invullen">Invullen</button><button role="tab" id="tab-verhaal" aria-controls="verhaal">Verhaal</button></div></div></header>
 <main>
 <section id="puzzel" role="tabpanel" aria-labelledby="tab-puzzel">
 <form id="vraag"><label for="nr">Hint nodig? Rebusnummer</label><input id="nr" type="number" inputmode="numeric" min="1" max="40" required><button>Toon rebus en hints</button></form>
@@ -88,6 +89,7 @@ h2{margin:32px 0 8px;font:700 24px/1.2 Georgia,serif}
 <p class="bron">Tekeningen: Janneke de Jonge, © 2026 DvhN | LC. Plaatjes geladen van <a href="https://roderik.net/antwoordcontrole/dr-denker-kerstpuzzel/2026" target="_blank" rel="noopener">roderik.net</a>.</p>
 </section>
 <section id="invullen" role="tabpanel" aria-labelledby="tab-invullen" hidden>
+<p>Vul de veertig woorden in. In de gele kolom ontstaat het gezegde.</p>
 <div class="balk"><span id="stand" aria-live="polite"></span><button id="terug" disabled>Ongedaan maken</button><button id="wis">Alles wissen</button></div>
 <div id="rooster"></div>
 <p class="bron">Je antwoorden worden alleen in deze browser op dit apparaat bewaard. Anderen zien ze niet.</p>
@@ -189,6 +191,10 @@ function toets(ev,r,k){
 $('wis').onclick=()=>{vorige=letters;letters=letters.map(r=>r.map(()=>''));bewaar()};
 $('terug').onclick=()=>{if(vorige){letters=vorige;vorige=null;bewaar()}};
 teken();
+
+// Hoogte van de vaste bovenbalk, zodat andere onderdelen er niet achter verdwijnen
+const kop=document.querySelector('header'),meet=new ResizeObserver(()=>document.documentElement.style.setProperty('--kop',kop.offsetHeight+'px'));
+meet.observe(kop);
 
 // Tabs
 const TABS=['puzzel','invullen','verhaal'];
