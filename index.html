@@ -25,20 +25,47 @@ button:disabled{opacity:.45;cursor:default}
 .vak b{position:absolute;left:2px;top:1px;font:600 clamp(8px,2.1vw,11px)/1 system-ui,sans-serif;pointer-events:none}
 .vak input{width:100%;height:100%;border:0;border-radius:0;padding:4px 0 0;background:none;color:#1c2f86;text-align:center;font:600 clamp(16px,4.4vw,21px)/1 system-ui,sans-serif;text-transform:uppercase;caret-color:transparent}
 .vak input:focus{outline:3px solid #d2362b;outline-offset:-2px}
+#vraag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:12px;background:#e8f0ec;border-radius:6px}
+#vraag label{font-weight:600}
+#vraag input{width:72px;height:44px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font:inherit;font-size:18px}
+#vraag button,#hints .sluit{background:var(--groen);color:#fff}
+#hints{width:min(640px,calc(100vw - 24px));max-height:85dvh;padding:0;border:0;border-radius:8px;color:var(--ink)}
+#hints[open]{display:flex;flex-direction:column}
+#hints::backdrop{background:#0009}
+#hints .kop,#hints .voet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px}
+#hints .kop{border-bottom:1px solid #ccd5d0}
+#hints .voet{border-top:1px solid #ccd5d0;font-size:14px}
+#hints h2{margin:0 auto 0 0}
+#hints .voet span{margin-right:auto}
+#lijst{overflow-y:auto;padding:0 16px 12px;overflow-wrap:anywhere}
+#lijst article{padding:12px 0;border-bottom:1px solid #dfe5e2}
+#lijst p{margin:0;white-space:pre-line}
+#lijst .op{margin-bottom:6px;padding-left:10px;border-left:2px solid #a9b8b1;color:#55605a;font-size:14px}
+#lijst small{color:#55605a;font-size:13px}
+#lijst a,#hints .voet a{color:var(--groen)}
+summary{padding:12px 0;cursor:pointer;font-weight:600}
 h2{margin:32px 0 8px;font:700 24px/1.2 Georgia,serif}
 #gezegde{display:flex;flex-wrap:wrap;gap:3px}
 #gezegde i{width:28px;height:36px;display:grid;place-items:center;background:var(--geel);font-style:normal;font-weight:600}
-@media print{header{background:none;color:#000;padding:0}.balk{display:none}:root{--cell:5.6mm}.vak,#gezegde i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.vak input{font-size:11px}.vak b{font-size:6px}}
+@media print{#vraag{display:none}header{background:none;color:#000;padding:0}.balk{display:none}:root{--cell:5.6mm}.vak,#gezegde i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.vak input{font-size:11px}.vak b{font-size:6px}}
 </style>
 </head>
 <body>
 <header><div><h1>Kerstpuzzel Dr. Denker 2026</h1><p>Vul de veertig woorden in. In de gele kolom ontstaat het gezegde.</p></div></header>
 <main>
 <div class="balk"><span id="stand" aria-live="polite"></span><button id="terug" disabled>Ongedaan maken</button><button id="wis">Alles wissen</button></div>
+<form id="vraag"><label for="nr">Hint nodig? Rebusnummer</label><input id="nr" type="number" inputmode="numeric" min="1" max="40" required><button>Toon hints</button></form>
 <div id="rooster"></div>
 <h2>Gele kolom</h2>
 <div id="gezegde" aria-live="off"></div>
 </main>
+<dialog id="hints" aria-labelledby="hinttitel">
+<div class="kop"><h2 id="hinttitel" tabindex="-1"></h2><button id="vorig" aria-label="Vorige rebus">‹</button><button id="volgend" aria-label="Volgende rebus">›</button><button class="sluit" id="sluit">Sluiten</button></div>
+<div id="lijst" aria-live="polite"></div>
+<div class="voet"><span id="bron"></span><a href="https://roderik.net/dr-denker-kerstpuzzel-2026/" target="_blank" rel="noopener">Alles op roderik.net</a><button id="vers">Vernieuwen</button></div>
+</dialog>
+<script src="rebusnummers.js"></script>
+<script src="hints.js"></script>
 <script>
 {
 // Per rij: [aantal vakjes links van de gele kolom, lengte]
@@ -107,6 +134,37 @@ function toets(ev,r,k){
 $('wis').onclick=()=>{vorige=letters;letters=letters.map(r=>r.map(()=>''));bewaar()};
 $('terug').onclick=()=>{if(vorige){letters=vorige;vorige=null;bewaar()}};
 teken();
+
+// Hints
+const el=(tag,klas,tekst)=>{const e=document.createElement(tag);if(klas)e.className=klas;if(tekst!=null)e.textContent=tekst;return e};
+const dag=d=>new Date(d).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let nu=1;
+function reactie(x){
+  const a=el('article');
+  if(x.op){const t=x.op.tekst;a.append(el('p','op',`Reactie op ${x.op.naam}: ${t.length>140?t.slice(0,140)+'…':t}`))}
+  a.append(el('p','',x.tekst));
+  const s=el('small','',`${x.naam}, ${dag(x.datum)} · `),l=el('a','','bekijk reactie');
+  l.href=`${HINTS.PAGINA}#comment-${x.id}`;l.target='_blank';l.rel='noopener';s.append(l);a.append(s);return a;
+}
+async function toon(n,vers){
+  nu=n;$('nr').value=n;$('hinttitel').textContent=`Hints voor rebus ${n}`;
+  $('vorig').disabled=n<=1;$('volgend').disabled=n>=40;$('bron').textContent='';
+  $('lijst').replaceChildren(el('p','','Hints ophalen bij roderik.net…'));
+  if(!$('hints').open){$('hints').showModal();$('hinttitel').focus()}
+  let g;
+  try{g=await HINTS.laad(vers)}catch{if(nu===n)$('lijst').replaceChildren(el('p','','De hints konden niet worden opgehaald. Probeer het opnieuw met Vernieuwen, of bekijk ze op roderik.net.'));return}
+  if(nu!==n)return;
+  const van=g.alle.filter(x=>x.nrs.includes(n)),hints=van.filter(x=>x.hint),rest=van.filter(x=>!x.hint);
+  $('hinttitel').textContent=`Hints voor rebus ${n} (${hints.length})`;
+  $('lijst').replaceChildren(...(hints.length?hints.map(reactie):[el('p','','Er zijn nog geen hints voor deze rebus.')]));
+  if(rest.length){const d=el('details');d.append(el('summary','',`Vragen en bedankjes (${rest.length})`),...rest.map(reactie));$('lijst').append(d)}
+  $('lijst').scrollTop=0;
+  $('bron').textContent=(g.oud?'Ophalen mislukt, stand van ':'Opgehaald ')+dag(g.tijd);
+}
+$('vraag').onsubmit=e=>{e.preventDefault();toon(+$('nr').value)};
+$('vorig').onclick=()=>toon(nu-1);$('volgend').onclick=()=>toon(nu+1);
+$('vers').onclick=()=>toon(nu,true);$('sluit').onclick=()=>$('hints').close();
+$('hints').onclick=e=>{if(e.target===$('hints'))$('hints').close()};
 }
 </script>
 </body>
