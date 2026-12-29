@@ -37,7 +37,13 @@ button:disabled{opacity:.45;cursor:default}
 #hints .voet{border-top:1px solid #ccd5d0;font-size:14px}
 #hints h2{margin:0 auto 0 0}
 #hints .voet span{margin-right:auto}
+#reacties>p{padding:12px 0}
 #lijst{overflow-y:auto;padding:0 16px 12px;overflow-wrap:anywhere}
+#plaat{display:block;min-height:0;margin:12px auto 0;padding:0;border:0;background:none;cursor:zoom-in}
+#plaat:hover{background:none}
+#plaat img{display:block;width:250px;max-width:100%;height:auto}
+#plaat.groot{width:100%;cursor:zoom-out}
+#plaat.groot img{width:100%}
 #lijst article{padding:12px 0;border-bottom:1px solid #dfe5e2}
 #lijst p{margin:0;white-space:pre-line}
 #lijst .op{margin-bottom:6px;padding-left:10px;border-left:2px solid #a9b8b1;color:#55605a;font-size:14px}
@@ -54,14 +60,14 @@ h2{margin:32px 0 8px;font:700 24px/1.2 Georgia,serif}
 <header><div><h1>Kerstpuzzel Dr. Denker 2026</h1><p>Vul de veertig woorden in. In de gele kolom ontstaat het gezegde.</p></div></header>
 <main>
 <div class="balk"><span id="stand" aria-live="polite"></span><button id="terug" disabled>Ongedaan maken</button><button id="wis">Alles wissen</button></div>
-<form id="vraag"><label for="nr">Hint nodig? Rebusnummer</label><input id="nr" type="number" inputmode="numeric" min="1" max="40" required><button>Toon hints</button></form>
+<form id="vraag"><label for="nr">Hint nodig? Rebusnummer</label><input id="nr" type="number" inputmode="numeric" min="1" max="40" required><button>Toon rebus en hints</button></form>
 <div id="rooster"></div>
 <h2>Gele kolom</h2>
 <div id="gezegde" aria-live="off"></div>
 </main>
 <dialog id="hints" aria-labelledby="hinttitel">
 <div class="kop"><h2 id="hinttitel" tabindex="-1"></h2><button id="vorig" aria-label="Vorige rebus">‹</button><button id="volgend" aria-label="Volgende rebus">›</button><button class="sluit" id="sluit">Sluiten</button></div>
-<div id="lijst" aria-live="polite"></div>
+<div id="lijst"><button id="plaat" type="button" aria-label="Plaatje vergroten of verkleinen"><img id="rebus" alt=""></button><div id="reacties" aria-live="polite"></div></div>
 <div class="voet"><span id="bron"></span><a href="https://roderik.net/dr-denker-kerstpuzzel-2026/" target="_blank" rel="noopener">Alles op roderik.net</a><button id="vers">Vernieuwen</button></div>
 </dialog>
 <script src="rebusnummers.js"></script>
@@ -149,18 +155,21 @@ function reactie(x){
 async function toon(n,vers){
   nu=n;$('nr').value=n;$('hinttitel').textContent=`Hints voor rebus ${n}`;
   $('vorig').disabled=n<=1;$('volgend').disabled=n>=40;$('bron').textContent='';
-  $('lijst').replaceChildren(el('p','','Hints ophalen bij roderik.net…'));
+  $('lijst').scrollTop=0;$('plaat').className='';$('plaat').style.display='';
+  $('rebus').alt=`Rebus ${n}`;$('rebus').src=`https://roderik.net/lib/img/drdenker2026/${n}.png`;
+  $('reacties').replaceChildren(el('p','','Hints ophalen bij roderik.net…'));
   if(!$('hints').open){$('hints').showModal();$('hinttitel').focus()}
   let g;
-  try{g=await HINTS.laad(vers)}catch{if(nu===n)$('lijst').replaceChildren(el('p','','De hints konden niet worden opgehaald. Probeer het opnieuw met Vernieuwen, of bekijk ze op roderik.net.'));return}
+  try{g=await HINTS.laad(vers)}catch{if(nu===n)$('reacties').replaceChildren(el('p','','De hints konden niet worden opgehaald. Probeer het opnieuw met Vernieuwen, of bekijk ze op roderik.net.'));return}
   if(nu!==n)return;
   const van=g.alle.filter(x=>x.nrs.includes(n)),hints=van.filter(x=>x.hint),rest=van.filter(x=>!x.hint);
   $('hinttitel').textContent=`Hints voor rebus ${n} (${hints.length})`;
-  $('lijst').replaceChildren(...(hints.length?hints.map(reactie):[el('p','','Er zijn nog geen hints voor deze rebus.')]));
-  if(rest.length){const d=el('details');d.append(el('summary','',`Vragen en bedankjes (${rest.length})`),...rest.map(reactie));$('lijst').append(d)}
-  $('lijst').scrollTop=0;
+  $('reacties').replaceChildren(...(hints.length?hints.map(reactie):[el('p','','Er zijn nog geen hints voor deze rebus.')]));
+  if(rest.length){const d=el('details');d.append(el('summary','',`Vragen en bedankjes (${rest.length})`),...rest.map(reactie));$('reacties').append(d)}
   $('bron').textContent=(g.oud?'Ophalen mislukt, stand van ':'Opgehaald ')+dag(g.tijd);
 }
+$('plaat').onclick=()=>$('plaat').classList.toggle('groot');
+$('rebus').onerror=()=>$('plaat').style.display='none';
 $('vraag').onsubmit=e=>{e.preventDefault();toon(+$('nr').value)};
 $('vorig').onclick=()=>toon(nu-1);$('volgend').onclick=()=>toon(nu+1);
 $('vers').onclick=()=>toon(nu,true);$('sluit').onclick=()=>$('hints').close();
