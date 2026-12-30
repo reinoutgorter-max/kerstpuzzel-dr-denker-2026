@@ -19,10 +19,13 @@ h1{margin:0;padding-bottom:6px;font:700 clamp(21px,5.6vw,30px)/1.2 Georgia,serif
 [role=tab][aria-selected=true]{background:#fff;color:var(--groen)}
 /* 5 naast elkaar en 8 onder elkaar, zoals in de krant */
 #rebussen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.4vw,12px)}
-#rebussen button{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);cursor:zoom-in;text-align:right;font:600 clamp(9px,1.9vw,14px)/1.3 system-ui,sans-serif}
-#rebussen button:focus-visible{outline:3px solid #d2362b;outline-offset:2px}
-#rebussen button{position:relative}
-#rebussen button.klaar::before{content:"✓";position:absolute;left:-4px;top:-4px;width:clamp(18px,4vw,28px);aspect-ratio:1;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#12804f;color:#fff;font:700 clamp(11px,2.4vw,17px)/1 system-ui,sans-serif}
+#rebussen .beeld{display:block;width:100%;min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);cursor:zoom-in;text-align:right;font:600 clamp(9px,1.9vw,14px)/1.3 system-ui,sans-serif}
+#rebussen .beeld:focus-visible{outline:3px solid #d2362b;outline-offset:2px}
+#rebussen .beeld{position:relative}
+#rebussen .beeld.klaar::before{content:"✓";position:absolute;left:-4px;top:-4px;width:clamp(18px,4vw,28px);aspect-ratio:1;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#12804f;color:#fff;font:700 clamp(11px,2.4vw,17px)/1 system-ui,sans-serif}
+/* staat links naast het rebusnummer, onder de tekening */
+#rebussen .hint{position:relative;display:grid;place-items:center;width:clamp(24px,4.4vw,32px);height:clamp(24px,4.4vw,32px);min-height:0;margin-top:max(-1.4vw,-10px);padding:0;border-radius:50%;font:700 clamp(14px,2.4vw,18px)/1 system-ui,sans-serif}
+#rebussen .hint::after{content:"";position:absolute;inset:-4px -14px -6px -4px}   /* groter tikvlak op een telefoon */
 #groot{padding:0;border:0;border-radius:8px;overflow:hidden;background:#fff}
 #groot::backdrop{background:#000b}
 #groot button{display:block;padding:12px;border:0;border-radius:0;background:#fff;cursor:zoom-out}
@@ -47,10 +50,10 @@ button:disabled{opacity:.45;cursor:default}
 .vak b{position:absolute;left:2px;top:1px;font:600 clamp(8px,2.1vw,11px)/1 system-ui,sans-serif;pointer-events:none}
 .vak input{width:100%;height:100%;border:0;border-radius:0;padding:4px 0 0;background:none;color:#1c2f86;text-align:center;font:600 clamp(16px,4.4vw,21px)/1 system-ui,sans-serif;text-transform:uppercase;caret-color:transparent}
 .vak input:focus{outline:3px solid #d2362b;outline-offset:-2px}
-#vraag,#controle{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:12px;background:#e8f0ec;border-radius:6px}
-#vraag label,#controle label{font-weight:600}
-#vraag input,#controle input[type=number]{width:72px;height:44px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font:inherit;font-size:18px}
-#vraag button,#controle button,#hints .sluit{background:var(--groen);color:#fff}
+#controle{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:12px;background:#e8f0ec;border-radius:6px}
+#controle label{font-weight:600}
+#controle input[type=number]{width:72px;height:44px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font:inherit;font-size:18px}
+#controle button,#hints .sluit{background:var(--groen);color:#fff}
 #melding{flex-basis:100%;margin:0;font-size:14px}
 #hints{width:min(640px,calc(100vw - 24px));max-height:85dvh;padding:0;border:0;border-radius:8px;color:var(--ink)}
 #hints[open]{display:flex;flex-direction:column}
@@ -77,15 +80,14 @@ h2{margin:32px 0 8px;font:700 24px/1.2 Georgia,serif}
 #gezegde{display:flex;flex-wrap:wrap;gap:3px}
 #gezegde i{width:28px;height:36px;display:grid;place-items:center;background:var(--geel);font-style:normal;font-weight:600}
 @media(max-width:600px){.balk{position:static}}
-@media print{header{position:static}[role=tablist]{display:none}#vraag,#controle{display:none}header{background:none;color:#000;padding:0}.balk{display:none}:root{--cell:5.6mm}.vak,#gezegde i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.vak input{font-size:11px}.vak b{font-size:6px}}
+@media print{header{position:static}[role=tablist]{display:none}#controle,.hint{display:none}header{background:none;color:#000;padding:0}.balk{display:none}:root{--cell:5.6mm}.vak,#gezegde i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.vak input{font-size:11px}.vak b{font-size:6px}}
 </style>
 </head>
 <body>
 <header><div><h1>Kerstpuzzel Dr. Denker 2026</h1><div role="tablist" aria-label="Onderdelen"><button role="tab" id="tab-puzzel" aria-controls="puzzel">Puzzel</button><button role="tab" id="tab-invullen" aria-controls="invullen">Invullen</button><button role="tab" id="tab-verhaal" aria-controls="verhaal">Verhaal</button></div></div></header>
 <main>
 <section id="puzzel" role="tabpanel" aria-labelledby="tab-puzzel">
-<form id="vraag"><label for="nr">Hint nodig? Rebusnummer</label><input id="nr" type="number" inputmode="numeric" min="1" max="40" required><button>Toon rebus en hints</button></form>
-<p>Klik op een rebus om hem groter te zien. Een vinkje betekent dat je het woord helemaal hebt ingevuld.</p>
+<p>Klik op een rebus om hem groter te zien, of op het vraagteken eronder voor hints. Een vinkje betekent dat je het woord helemaal hebt ingevuld.</p>
 <div id="rebussen"></div>
 <p class="bron">Tekeningen: Janneke de Jonge, © 2026 DvhN | LC. Plaatjes geladen van <a href="https://roderik.net/antwoordcontrole/dr-denker-kerstpuzzel/2026" target="_blank" rel="noopener">roderik.net</a>.</p>
 </section>
@@ -157,7 +159,7 @@ function teken(){
   $('stand').textContent=`${vol} van ${tot} vakjes ingevuld`;
   $('gezegde').innerHTML=letters.map((rij,r)=>`<i>${rij[RIJEN[r][0]]||''}</i>`).join('');
   $('terug').disabled=!vorige;
-  document.querySelectorAll('#rebussen button').forEach((b,r)=>{
+  document.querySelectorAll('#rebussen .beeld').forEach((b,r)=>{
     const klaar=letters[r].every(Boolean);
     b.classList.toggle('klaar',klaar);b.setAttribute('aria-label',`Rebus ${r+1}${klaar?', ingevuld':''}`);
   });
@@ -225,7 +227,9 @@ for(let n=1;n<=40;n++){
   b.type='button';i.alt='';i.width=249;i.height=n>35?227:247;i.src=PLAATJE(n);
   b.append(i);if(n>35)b.append(n);   // bij 1 t/m 35 staat het nummer al in het plaatje
   b.onclick=()=>{$('grootbeeld').src=PLAATJE(n);$('grootbeeld').alt=`Rebus ${n}`;$('groot').showModal()};
-  $('rebussen').append(b);
+  const h=document.createElement('button'),d=document.createElement('div');
+  b.className='beeld';h.className='hint';h.type='button';h.textContent='?';h.setAttribute('aria-label',`Hints voor rebus ${n}`);
+  h.onclick=()=>toon(n);d.className='rebus';d.append(b,h);$('rebussen').append(d);
 }
 teken();   // zet de vinkjes
 $('groot').onclick=()=>$('groot').close();
@@ -259,7 +263,6 @@ async function toon(n,vers){
 }
 $('plaat').onclick=()=>$('plaat').classList.toggle('groot');
 $('rebus').onerror=()=>$('plaat').style.display='none';
-$('vraag').onsubmit=e=>{e.preventDefault();const n=+$('nr').value;$('nr').value='';toon(n)};
 $('vorig').onclick=()=>toon(nu-1);$('volgend').onclick=()=>toon(nu+1);
 $('vers').onclick=()=>toon(nu,true);$('sluit').onclick=()=>$('hints').close();
 $('hints').onclick=e=>{if(e.target===$('hints'))$('hints').close()};
